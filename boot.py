@@ -1,7 +1,7 @@
 # boot.py
-import network
-import machine
-import gc
+#import network
+#import machine
+#import gc
 
 #import webrepl  # Import the WebREPL module
 
