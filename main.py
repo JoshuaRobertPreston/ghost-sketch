@@ -69,9 +69,22 @@ e.add_peer(broadcast)
 
 packet_label = "ghost-sketch".encode()
 send_locked = False
+timer = machine.Timer(1)
+send_pause = False
 def send_cb(timer):
-    global send_locked, to_send, packet_label
+    global send_locked, to_send, packet_label, send_pause
     msg = bytearray(espnow.MAX_DATA_LEN)
+
+    if recv_locked:
+        # do not interrupt, adjust timer by 100ms
+        send_pause = True
+        timer.init(machine.Timer.ONESHOT, pediod=100, callback=send_cb)
+        return False
+
+    if send_pause:
+        timer.init(period=500, mode=machine.Timer.PERIODIC, callback=send_cb)
+
+
     if not send_locked:
         send_locked = True
 
@@ -96,7 +109,6 @@ def send_cb(timer):
         send_locked = False
 
 # send every half a second (if new data)
-timer = machine.Timer(1)
 timer.init(period=500, mode=machine.Timer.PERIODIC, callback=send_cb)
 
 recv_locked = False
